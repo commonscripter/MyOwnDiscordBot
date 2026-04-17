@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Error — MyBot</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/main.css"/>
+</head>
+<body class="app">
+  <div class="noise"></div>
+  <div class="error-page">
+    <div class="error-code">⚠️</div>
+    <h1>Oops!</h1>
+    <p><%= message || 'Something went wrong.' %></p>
+    <a href="/dashboard" class="btn-primary">← Back to Dashboard</a>
+  </div>
+</body>
+</html>

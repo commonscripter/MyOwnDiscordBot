@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyBot — Your Discord Bot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/main.css" />
+</head>
+<body class="landing">
+  <div class="noise"></div>
+
+  <nav class="navbar">
+    <div class="nav-logo">⚡ MyBot</div>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#commands">Commands</a>
+      <% if (user) { %>
+        <a href="/dashboard" class="btn-nav">Dashboard →</a>
+      <% } else { %>
+        <a href="/auth/discord" class="btn-nav">Login with Discord</a>
+      <% } %>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-badge">🚀 Now live</div>
+    <h1 class="hero-title">The Discord bot<br /><span class="gradient-text">built your way.</span></h1>
+    <p class="hero-sub">Full moderation, welcome systems, auto-roles, polls, and a powerful web dashboard — all in one bot.</p>
+    <div class="hero-actions">
+      <a href="https://discord.com/api/oauth2/authorize?client_id=YOUR_CLIENT_ID&permissions=8&scope=bot%20applications.commands" class="btn-primary" target="_blank">Add to Discord</a>
+      <% if (user) { %>
+        <a href="/dashboard" class="btn-secondary">Open Dashboard →</a>
+      <% } else { %>
+        <a href="/auth/discord" class="btn-secondary">Login →</a>
+      <% } %>
+    </div>
+  </section>
+
+  <section class="features" id="features">
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🛡️</div>
+        <h3>Full Moderation</h3>
+        <p>Ban, kick, mute, warn, purge, slowmode, lockdown — every mod tool you need with detailed audit logging.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">👋</div>
+        <h3>Welcome System</h3>
+        <p>Customizable welcome and goodbye messages with embed support, DM options, and variable substitutions.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🎭</div>
+        <h3>Auto Roles</h3>
+        <p>Automatically assign roles when members join. Set it and forget it.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <h3>Polls & Fun</h3>
+        <p>Create polls with up to 10 options, flip coins, roll dice, and more interactive commands.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🌐</div>
+        <h3>Web Dashboard</h3>
+        <p>Configure everything from a sleek web interface. No commands needed for setup.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <h3>Slash Commands</h3>
+        <p>All commands built with Discord's modern slash command system — fast, discoverable, and easy to use.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="commands-section" id="commands">
+    <h2>All Commands</h2>
+    <div class="cmd-grid">
+      <div class="cmd-group">
+        <h4>🛡️ Moderation</h4>
+        <code>/ban</code><code>/kick</code><code>/mute</code><code>/unmute</code>
+        <code>/warn</code><code>/warnings</code><code>/purge</code><code>/slowmode</code>
+        <code>/lock</code><code>/unban</code><code>/role</code><code>/nickname</code>
+      </div>
+      <div class="cmd-group">
+        <h4>🔧 Utility</h4>
+        <code>/userinfo</code><code>/serverinfo</code><code>/avatar</code>
+        <code>/embed</code><code>/poll</code>
+      </div>
+      <div class="cmd-group">
+        <h4>🎉 Fun</h4>
+        <code>/8ball</code><code>/random coinflip</code><code>/random dice</code>
+        <code>/random number</code><code>/random choose</code>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>⚡ MyBot — Made with ❤️ using Discord.js</p>
+  </footer>
+
+  <link rel="stylesheet" href="/css/landing.css" />
+</body>
+</html>

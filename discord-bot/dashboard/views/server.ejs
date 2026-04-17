@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title><%= guild.name %> — MyBot Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/main.css"/>
+</head>
+<body class="app">
+  <div class="noise"></div>
+  <%- include('partials/sidenav', { active: 'overview', guildId: guild.id, guildName: guild.name }) %>
+
+  <main class="main-content">
+    <div class="page-header">
+      <div class="page-header-left">
+        <% if (guild.icon) { %>
+          <img src="https://cdn.discordapp.com/icons/<%= guild.id %>/<%= guild.icon %>.png?size=64" class="guild-header-icon"/>
+        <% } else { %>
+          <div class="guild-header-placeholder"><%= guild.name.charAt(0) %></div>
+        <% } %>
+        <div>
+          <h1><%= guild.name %></h1>
+          <p>Server ID: <%= guild.id %></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <!-- ──────────── WELCOME ──────────── -->
+    <section class="settings-section" id="welcome">
+      <div class="section-header">
+        <h2>👋 Welcome Messages</h2>
+        <label class="toggle">
+          <input type="checkbox" id="welcome-enabled" <%= guildData.welcome.enabled ? 'checked' : '' %>/>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="section-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Welcome Channel ID</label>
+            <input type="text" id="welcome-channelId" placeholder="Paste channel ID..." value="<%= guildData.welcome.channelId || '' %>"/>
+            <small>Right-click your channel → Copy ID</small>
+          </div>
+          <div class="form-group">
+            <label>Message Color</label>
+            <div class="color-row">
+              <input type="color" id="welcome-embedColor" value="<%= guildData.welcome.embedColor || '#5865F2' %>"/>
+              <span id="welcome-embedColor-hex"><%= guildData.welcome.embedColor || '#5865F2' %></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Welcome Message</label>
+          <textarea id="welcome-message" rows="3" placeholder="Welcome {user} to {server}!"><%= guildData.welcome.message || '' %></textarea>
+          <small>Variables: <code>{user}</code> <code>{username}</code> <code>{server}</code> <code>{count}</code></small>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group toggle-group">
+            <label>Use Embed</label>
+            <label class="toggle sm">
+              <input type="checkbox" id="welcome-embedEnabled" <%= guildData.welcome.embedEnabled ? 'checked' : '' %>/>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="form-group toggle-group">
+            <label>DM on Join</label>
+            <label class="toggle sm">
+              <input type="checkbox" id="welcome-dmEnabled" <%= guildData.welcome.dmEnabled ? 'checked' : '' %>/>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div id="embed-options" class="<%= guildData.welcome.embedEnabled ? '' : 'hidden' %>">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Embed Title</label>
+              <input type="text" id="welcome-embedTitle" value="<%= guildData.welcome.embedTitle || 'Welcome!' %>"/>
+            </div>
+            <div class="form-group">
+              <label>Embed Image URL</label>
+              <input type="text" id="welcome-embedImage" placeholder="https://..." value="<%= guildData.welcome.embedImage || '' %>"/>
+            </div>
+          </div>
+        </div>
+
+        <div id="dm-options" class="<%= guildData.welcome.dmEnabled ? '' : 'hidden' %>">
+          <div class="form-group">
+            <label>DM Message</label>
+            <textarea id="welcome-dmMessage" rows="2"><%= guildData.welcome.dmMessage || '' %></textarea>
+          </div>
+        </div>
+
+        <!-- Live Preview -->
+        <div class="embed-preview" id="welcome-preview">
+          <div class="preview-label">Preview</div>
+          <div class="embed-card" id="preview-card">
+            <div class="embed-sidebar" id="preview-sidebar"></div>
+            <div class="embed-content">
+              <div class="embed-title" id="preview-title">Welcome!</div>
+              <div class="embed-desc" id="preview-desc">Welcome @User to MyServer!</div>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-save" onclick="saveSection('welcome')">Save Welcome Settings</button>
+      </div>
+    </section>
+
+    <!-- ──────────── GOODBYE ──────────── -->
+    <section class="settings-section" id="goodbye">
+      <div class="section-header">
+        <h2>🚪 Goodbye Messages</h2>
+        <label class="toggle">
+          <input type="checkbox" id="goodbye-enabled" <%= guildData.goodbye.enabled ? 'checked' : '' %>/>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="section-body">
+        <div class="form-group">
+          <label>Goodbye Channel ID</label>
+          <input type="text" id="goodbye-channelId" placeholder="Paste channel ID..." value="<%= guildData.goodbye.channelId || '' %>"/>
+        </div>
+        <div class="form-group">
+          <label>Goodbye Message</label>
+          <textarea id="goodbye-message" rows="2"><%= guildData.goodbye.message || '{user} has left the server.' %></textarea>
+          <small>Variables: <code>{user}</code> <code>{username}</code> <code>{server}</code></small>
+        </div>
+        <button class="btn-save" onclick="saveSection('goodbye')">Save Goodbye Settings</button>
+      </div>
+    </section>
+
+    <!-- ──────────── MODERATION ──────────── -->
+    <section class="settings-section" id="moderation">
+      <div class="section-header">
+        <h2>🛡️ Moderation</h2>
+      </div>
+      <div class="section-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Mod Log Channel ID</label>
+            <input type="text" id="mod-logChannelId" placeholder="Channel ID for mod logs..." value="<%= guildData.moderation.logChannelId || '' %>"/>
+          </div>
+          <div class="form-group">
+            <label>Mute Role ID</label>
+            <input type="text" id="mod-muteRoleId" placeholder="Role ID for muted members..." value="<%= guildData.moderation.muteRoleId || '' %>"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group toggle-group">
+            <label>Anti-Spam</label>
+            <label class="toggle sm">
+              <input type="checkbox" id="mod-antiSpam" <%= guildData.moderation.antiSpam ? 'checked' : '' %>/>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="form-group toggle-group">
+            <label>Anti-Invite Links</label>
+            <label class="toggle sm">
+              <input type="checkbox" id="mod-antiInvite" <%= guildData.moderation.antiInvite ? 'checked' : '' %>/>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+        <button class="btn-save" onclick="saveSection('moderation')">Save Moderation Settings</button>
+      </div>
+    </section>
+
+    <!-- ──────────── AUTO ROLE ──────────── -->
+    <section class="settings-section" id="autorole">
+      <div class="section-header">
+        <h2>🎭 Auto Role</h2>
+        <label class="toggle">
+          <input type="checkbox" id="autorole-enabled" <%= guildData.autoRole.enabled ? 'checked' : '' %>/>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="section-body">
+        <div class="form-group">
+          <label>Role ID to assign on join</label>
+          <input type="text" id="autorole-roleId" placeholder="Role ID..." value="<%= guildData.autoRole.roleId || '' %>"/>
+          <small>Right-click a role in Server Settings → Copy ID</small>
+        </div>
+        <button class="btn-save" onclick="saveSection('autorole')">Save Auto Role Settings</button>
+      </div>
+    </section>
+
+    <!-- ──────────── EMBED SENDER ──────────── -->
+    <section class="settings-section" id="embed">
+      <div class="section-header">
+        <h2>📝 Embed Sender</h2>
+      </div>
+      <div class="section-body">
+        <p class="section-hint">Send a custom embed to any channel from here, or use the <code>/embed</code> command in Discord.</p>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Channel ID</label>
+            <input type="text" id="embed-channelId" placeholder="Target channel ID..."/>
+          </div>
+          <div class="form-group">
+            <label>Embed Color</label>
+            <div class="color-row">
+              <input type="color" id="embed-color" value="#5865F2"/>
+              <span id="embed-color-hex">#5865F2</span>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Title</label>
+          <input type="text" id="embed-title" placeholder="Embed title..."/>
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea id="embed-desc-text" rows="4" placeholder="Embed description... (supports **bold**, *italic*, etc.)"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Footer Text</label>
+            <input type="text" id="embed-footer" placeholder="Footer text..."/>
+          </div>
+          <div class="form-group">
+            <label>Image URL</label>
+            <input type="text" id="embed-image" placeholder="https://..."/>
+          </div>
+        </div>
+
+        <!-- Live embed preview -->
+        <div class="embed-preview">
+          <div class="preview-label">Live Preview</div>
+          <div class="embed-card" id="live-embed-card">
+            <div class="embed-sidebar" id="live-sidebar" style="background:#5865F2"></div>
+            <div class="embed-content">
+              <div class="embed-title" id="live-title">Embed Title</div>
+              <div class="embed-desc" id="live-desc">Your description here...</div>
+              <div class="embed-footer-text" id="live-footer"></div>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-save" onclick="sendEmbed()">Send Embed</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const GUILD_ID = '<%= guild.id %>';
+
+    // ── Toast ──────────────────────────────────────────
+    function showToast(msg, type = 'success') {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = `toast show ${type}`;
+      setTimeout(() => t.className = 'toast', 3000);
+    }
+
+    // ── Save sections ─────────────────────────────────
+    async function saveSection(section) {
+      const data = {};
+
+      if (section === 'welcome') {
+        data.enabled = document.getElementById('welcome-enabled').checked;
+        data.channelId = document.getElementById('welcome-channelId').value;
+        data.message = document.getElementById('welcome-message').value;
+        data.embedEnabled = document.getElementById('welcome-embedEnabled').checked;
+        data.embedColor = document.getElementById('welcome-embedColor').value;
+        data.embedTitle = document.getElementById('welcome-embedTitle').value;
+        data.embedImage = document.getElementById('welcome-embedImage').value;
+        data.dmEnabled = document.getElementById('welcome-dmEnabled').checked;
+        data.dmMessage = document.getElementById('welcome-dmMessage').value;
+      } else if (section === 'goodbye') {
+        data.enabled = document.getElementById('goodbye-enabled').checked;
+        data.channelId = document.getElementById('goodbye-channelId').value;
+        data.message = document.getElementById('goodbye-message').value;
+      } else if (section === 'moderation') {
+        data.logChannelId = document.getElementById('mod-logChannelId').value;
+        data.muteRoleId = document.getElementById('mod-muteRoleId').value;
+        data.antiSpam = document.getElementById('mod-antiSpam').checked;
+        data.antiInvite = document.getElementById('mod-antiInvite').checked;
+      } else if (section === 'autorole') {
+        data.enabled = document.getElementById('autorole-enabled').checked;
+        data.roleId = document.getElementById('autorole-roleId').value;
+      }
+
+      try {
+        const res = await fetch(`/api/guild/${GUILD_ID}/${section}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data),
+        });
+        const json = await res.json();
+        if (json.success) showToast('✅ Settings saved!');
+        else showToast('❌ ' + json.error, 'error');
+      } catch (e) {
+        showToast('❌ Failed to save.', 'error');
+      }
+    }
+
+    // ── Send Embed ────────────────────────────────────
+    async function sendEmbed() {
+      const channelId = document.getElementById('embed-channelId').value;
+      if (!channelId) return showToast('❌ Enter a channel ID.', 'error');
+      showToast('⚠️ Use /embed in Discord to send embeds (API restriction).', 'info');
+    }
+
+    // ── Toggle show/hide sections ─────────────────────
+    document.getElementById('welcome-embedEnabled').addEventListener('change', e => {
+      document.getElementById('embed-options').classList.toggle('hidden', !e.target.checked);
+      updatePreview();
+    });
+    document.getElementById('welcome-dmEnabled').addEventListener('change', e => {
+      document.getElementById('dm-options').classList.toggle('hidden', !e.target.checked);
+    });
+
+    // ── Color pickers ─────────────────────────────────
+    document.getElementById('welcome-embedColor').addEventListener('input', e => {
+      document.getElementById('welcome-embedColor-hex').textContent = e.target.value;
+      updatePreview();
+    });
+    document.getElementById('embed-color').addEventListener('input', e => {
+      document.getElementById('embed-color-hex').textContent = e.target.value;
+      document.getElementById('live-sidebar').style.background = e.target.value;
+    });
+
+    // ── Live embed preview ────────────────────────────
+    function updatePreview() {
+      const color = document.getElementById('welcome-embedColor').value;
+      const title = document.getElementById('welcome-embedTitle').value || 'Welcome!';
+      const msg = document.getElementById('welcome-message').value || 'Welcome @User to MyServer!';
+      const sidebar = document.getElementById('preview-sidebar');
+      if (sidebar) sidebar.style.background = color;
+      const pt = document.getElementById('preview-title');
+      const pd = document.getElementById('preview-desc');
+      if (pt) pt.textContent = title;
+      if (pd) pd.textContent = msg.replace('{user}', '@NewMember').replace('{server}', 'MyServer').replace('{count}', '123');
+    }
+
+    ['welcome-embedTitle','welcome-message','welcome-embedColor'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', updatePreview);
+    });
+
+    // Live embed sender preview
+    ['embed-title','embed-desc-text','embed-footer','embed-color'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', () => {
+        document.getElementById('live-title').textContent = document.getElementById('embed-title').value || 'Embed Title';
+        document.getElementById('live-desc').textContent = document.getElementById('embed-desc-text').value || 'Your description here...';
+        document.getElementById('live-footer').textContent = document.getElementById('embed-footer').value;
+      });
+    });
+
+    updatePreview();
+  </script>
+</body>
+</html>

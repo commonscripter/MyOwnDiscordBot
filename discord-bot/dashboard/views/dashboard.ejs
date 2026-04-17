@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard — MyBot</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/main.css"/>
+</head>
+<body class="app">
+  <div class="noise"></div>
+
+  <%- include('partials/sidenav', { active: 'servers', guildId: null, guildName: null }) %>
+
+  <main class="main-content">
+    <div class="page-header">
+      <h1>Select a Server</h1>
+      <p>Choose a server to manage. You must have the <strong>Manage Server</strong> permission.</p>
+    </div>
+
+    <div class="servers-grid">
+      <% if (!guilds || guilds.length === 0) { %>
+        <div class="empty-state">
+          <div class="empty-icon">😕</div>
+          <h3>No servers found</h3>
+          <p>You don't manage any servers, or the bot hasn't been added yet.</p>
+          <a href="https://discord.com/api/oauth2/authorize?client_id=YOUR_CLIENT_ID&permissions=8&scope=bot%20applications.commands" class="btn-primary" target="_blank">Add Bot to a Server</a>
+        </div>
+      <% } else { %>
+        <% for (const guild of guilds) { %>
+          <a href="/dashboard/<%= guild.id %>" class="server-card">
+            <% if (guild.icon) { %>
+              <img src="https://cdn.discordapp.com/icons/<%= guild.id %>/<%= guild.icon %>.png?size=64" alt="<%= guild.name %>" class="server-icon"/>
+            <% } else { %>
+              <div class="server-icon-placeholder"><%= guild.name.charAt(0) %></div>
+            <% } %>
+            <div class="server-info">
+              <span class="server-name"><%= guild.name %></span>
+              <span class="server-id">ID: <%= guild.id %></span>
+            </div>
+            <span class="server-arrow">→</span>
+          </a>
+        <% } %>
+      <% } %>
+    </div>
+  </main>
+</body>
+</html>

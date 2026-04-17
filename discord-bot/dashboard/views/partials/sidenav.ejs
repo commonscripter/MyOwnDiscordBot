@@ -1,0 +1,44 @@
+<aside class="sidenav">
+  <div class="sidenav-logo">⚡ MyBot</div>
+
+  <% if (typeof guildId === 'string' && guildId) { %>
+    <div class="sidenav-guild"><%= guildName || 'Server' %></div>
+    <nav class="sidenav-links">
+      <a href="/dashboard/<%= guildId %>" class="sidenav-link <%= active === 'overview' ? 'active' : '' %>">
+        <span>🏠</span> Overview
+      </a>
+      <a href="/dashboard/<%= guildId %>#welcome" class="sidenav-link <%= active === 'welcome' ? 'active' : '' %>">
+        <span>👋</span> Welcome
+      </a>
+      <a href="/dashboard/<%= guildId %>#goodbye" class="sidenav-link <%= active === 'goodbye' ? 'active' : '' %>">
+        <span>👋</span> Goodbye
+      </a>
+      <a href="/dashboard/<%= guildId %>#moderation" class="sidenav-link <%= active === 'moderation' ? 'active' : '' %>">
+        <span>🛡️</span> Moderation
+      </a>
+      <a href="/dashboard/<%= guildId %>#autorole" class="sidenav-link <%= active === 'autorole' ? 'active' : '' %>">
+        <span>🎭</span> Auto Role
+      </a>
+      <a href="/dashboard/<%= guildId %>#embed" class="sidenav-link <%= active === 'embed' ? 'active' : '' %>">
+        <span>📝</span> Embed Sender
+      </a>
+    </nav>
+    <div class="sidenav-divider"></div>
+  <% } %>
+
+  <nav class="sidenav-links">
+    <a href="/dashboard" class="sidenav-link <%= active === 'servers' ? 'active' : '' %>">
+      <span>🗂️</span> My Servers
+    </a>
+    <a href="/auth/logout" class="sidenav-link logout">
+      <span>🚪</span> Logout
+    </a>
+  </nav>
+
+  <div class="sidenav-user">
+    <% if (user) { %>
+      <img src="https://cdn.discordapp.com/avatars/<%= user.id %>/<%= user.avatar %>.png?size=32" class="user-avatar" alt="avatar"/>
+      <span class="user-name"><%= user.username %></span>
+    <% } %>
+  </div>
+</aside>
